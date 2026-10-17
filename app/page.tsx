@@ -42,8 +42,8 @@ export default function ClinicDesk() {
       <p>Create a video consult and send the patient their link.</p>
       <form onSubmit={createVisit}>
         <label>Clinic access code<input type="password" required {...field('accessCode')} /></label>
-        <label>Clinician name<input required pattern="[A-Za-z0-9]{2,40}" placeholder="DrMensah" {...field('clinicianName')} /></label>
-        <label>Patient name<input required pattern="[A-Za-z0-9]{2,40}" placeholder="Ama" {...field('patientName')} /></label>
+        <label>Clinician name<input required maxLength={10} pattern="[A-Za-z][A-Za-z0-9]{1,9}" placeholder="DrMensah" {...field('clinicianName')} /></label>
+        <label>Patient name<input required maxLength={10} pattern="[A-Za-z][A-Za-z0-9]{1,9}" placeholder="Ama" {...field('patientName')} /></label>
         <label>Length (minutes)<input type="number" min={10} max={120} {...field('minutes')} /></label>
         {error && <p className="error" role="alert">{error}</p>}
         <button disabled={busy}>{busy ? 'Creating…' : 'Create consult'}</button>

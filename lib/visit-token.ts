@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { isParticipantName } from './participant-name.ts';
 
 // A visit link carries the room, the person's role and display name, and an
 // expiry, signed with VISIT_LINK_SECRET. No database is needed: whoever holds
@@ -41,7 +42,7 @@ export function readVisitToken(token: string, key?: string, now = Date.now()): V
     const claims = JSON.parse(decode(body)) as VisitClaims;
     if (!/^[sp][A-Za-z0-9_-]{3,254}$/.test(claims.room)) return null;
     if (claims.role !== 'clinician' && claims.role !== 'patient') return null;
-    if (typeof claims.name !== 'string' || !/^[A-Za-z0-9]{2,40}$/.test(claims.name)) return null;
+    if (!isParticipantName(claims.name)) return null;
     if (typeof claims.exp !== 'number' || claims.exp * 1000 < now) return null;
     return claims;
   } catch {

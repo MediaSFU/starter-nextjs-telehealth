@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { isParticipantName } from '../../../lib/participant-name';
 import { NextResponse } from 'next/server';
 
 import { consultRoomPayload, roomsRequest } from '../../../lib/mediasfu';
@@ -19,10 +20,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Wrong clinic access code.' }, { status: 401 });
   }
 
-  const clinicianName = String(body.clinicianName ?? '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
-  const patientName = String(body.patientName ?? '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
-  if (clinicianName.length < 2 || patientName.length < 2 || clinicianName === patientName) {
-    return NextResponse.json({ error: 'Enter two different names, letters and digits only.' }, { status: 400 });
+  const clinicianName = String(body.clinicianName ?? '');
+  const patientName = String(body.patientName ?? '');
+  if (!isParticipantName(clinicianName) || !isParticipantName(patientName) || clinicianName.toLowerCase() === patientName.toLowerCase()) {
+    return NextResponse.json({ error: 'Enter two different names of 2–10 letters and digits, starting with a letter. Reserved words are unavailable.' }, { status: 400 });
   }
   const minutes = Number(body.minutes) || 30;
 

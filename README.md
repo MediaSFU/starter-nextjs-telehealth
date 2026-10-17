@@ -26,6 +26,9 @@ mobile data. No database, no app install for the patient, and your MediaSFU key 
 3. `npm install && npm run dev`, then open <http://localhost:3000>.
 4. Create a consult, open the clinician link, and open the patient link in a second browser.
 
+Use participant names of 2–10 ASCII letters and digits, starting with a letter. Choose different names for the clinician
+and patient; reserved words such as `return` and `null` are unavailable.
+
 **Check it works:** both windows show two video tiles and you hear yourself from the other tab.
 
 ## How it works
