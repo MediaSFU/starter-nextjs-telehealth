@@ -1,4 +1,6 @@
 import { isParticipantName } from './participant-name.ts';
+import { signAssist, type SignLanguage } from './sign-language.ts';
+import { seatName } from './visit-token.ts';
 
 // Server-only MediaSFU calls. The API key never reaches the browser.
 
@@ -12,6 +14,8 @@ export type RoomResult = {
   link?: string;
   publicURL?: string;
   error?: string;
+  code?: string;
+  signAssist?: { member?: string }; // the avatar's user name in the room
 };
 
 function authorization(): string {
@@ -44,18 +48,22 @@ export async function roomsRequest(
 
 // A consult room: 1 clinician + 1 patient (+1 spare seat for an interpreter or
 // carer), QnHD video so it holds up on weak mobile data. The clinician creates
-// the room under their own name, which makes them its host when they join.
-export function consultRoomPayload(clinicianName: string, minutes: number) {
+// the room as `host`, which makes them its host when they join.
+// With sign language on, the avatar takes a seat of its own, so the spare one stays free for an interpreter.
+export function consultRoomPayload(clinicianName: string, minutes: number, signLanguage: SignLanguage | null = null) {
   return {
     action: 'create',
-    userName: clinicianName,
+    userName: seatName('clinician'),
+    displayName: clinicianName,
     duration: Math.min(Math.max(Math.round(minutes), 10), 120),
-    capacity: 3,
+    capacity: signLanguage ? 4 : 3,
     eventType: 'conference',
     meetingRoomParams: {
-      targetResolution: 'QnHD',
+      type: 'conference', // MediaSFU needs it here too, the same as eventType
+      targetResolution: signLanguage === 'asl-both' ? 'sd' : 'QnHD', // hands need a sharper picture to be read
       screenshareSetting: 'allow',
       chatSetting: 'allow',
     },
+    ...(signLanguage ? { signAssist: signAssist(signLanguage, seatName('patient')) } : {}),
   };
 }

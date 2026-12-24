@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { consultRoomPayload, roomsRequest } from '../lib/mediasfu.ts';
-import { issueVisitToken, readVisitToken } from '../lib/visit-token.ts';
+import { issueVisitToken, readVisitToken, seatName } from '../lib/visit-token.ts';
 
 const key = 'x'.repeat(40);
 const future = Math.floor(Date.now() / 1000) + 600;
@@ -28,8 +28,10 @@ test('a short signing secret is rejected', () => {
 });
 
 test('consult rooms are small, low-bandwidth and hosted by the clinician', () => {
-  const payload = consultRoomPayload('DrMensah', 500);
-  assert.equal(payload.userName, 'DrMensah');
+  const payload = consultRoomPayload('Dr Kofi Mensah', 500);
+  assert.equal(payload.userName, seatName('clinician'));
+  assert.equal(payload.displayName, 'Dr Kofi Mensah');
+  assert.equal(payload.meetingRoomParams.type, payload.eventType);
   assert.equal(payload.duration, 120);
   assert.equal(payload.capacity, 3);
   assert.equal(payload.meetingRoomParams.targetResolution, 'QnHD');

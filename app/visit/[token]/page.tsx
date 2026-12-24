@@ -16,5 +16,5 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
     );
   }
 
-  return <VisitFlow token={token} role={claims.role} name={claims.name} />;
+  return <VisitFlow token={token} role={claims.role} />;
 }

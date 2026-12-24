@@ -13,7 +13,7 @@ const ConsultRoom = dynamic(() => import('./ConsultRoom'), {
 
 type Step = 'consent' | 'ready' | 'room';
 
-export default function VisitFlow({ token, role, name }: { token: string; role: VisitRole; name: string }) {
+export default function VisitFlow({ token, role }: { token: string; role: VisitRole }) {
   const [step, setStep] = useState<Step>(role === 'patient' ? 'consent' : 'ready');
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState('');
@@ -33,7 +33,7 @@ export default function VisitFlow({ token, role, name }: { token: string; role: 
     setStep('ready');
   }
 
-  if (step === 'room') return <ConsultRoom token={token} name={name} />;
+  if (step === 'room') return <ConsultRoom token={token} role={role} />;
 
   if (step === 'consent') {
     return (
@@ -59,7 +59,7 @@ export default function VisitFlow({ token, role, name }: { token: string; role: 
       <p>
         {role === 'clinician'
           ? 'Start the consult when you are ready. The patient joins with their own link.'
-          : 'Join when you are ready. If the clinician has not arrived yet, you will wait in the consult room.'}
+          : 'Join when you are ready. If the clinician has not arrived yet, this page keeps your place and lets you in by itself.'}
       </p>
       <p className="hint">Use headphones if you can. On weak mobile data, turn your camera off to keep the audio clear.</p>
       <button onClick={() => setStep('room')}>{role === 'clinician' ? 'Start consult' : 'Join consult'}</button>

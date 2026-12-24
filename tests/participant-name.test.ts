@@ -1,16 +1,25 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isParticipantName } from '../lib/participant-name.ts';
+import { cleanDisplayName, isParticipantName } from '../lib/participant-name.ts';
 import { consultRoomPayload, roomsRequest } from '../lib/mediasfu.ts';
-import { issueVisitToken, readVisitToken } from '../lib/visit-token.ts';
+import { issueVisitToken, readVisitToken, seatName } from '../lib/visit-token.ts';
 
 test('participant names enforce backend length, ASCII, first letter and reserved words', () => {
   for (const name of ['Ab', 'DrMensah', 'H123456789']) assert.equal(isParticipantName(name), true, name);
   for (const name of ['', 'A', 'H1234567890', '1Ama', 'Ama Doe', 'Ama-Doe', 'Émile', 'Null', 'RETURN', 'source', 'undefined', 'NaN']) {
     assert.equal(isParticipantName(name), false, name);
-    const token = issueVisitToken({ room: 's1a2b3c4', role: 'patient', name, exp: 2000000000 }, 'k'.repeat(32));
-    assert.equal(readVisitToken(token, 'k'.repeat(32)), null, 'signed invalid names cannot reach join');
   }
+  assert.ok(isParticipantName(seatName('clinician')) && isParticipantName(seatName('patient')));
+  assert.notEqual(seatName('clinician'), seatName('patient'));
+});
+
+test('links carry real names, tidied and at most 80 characters', () => {
+  const key = 'k'.repeat(32);
+  const issue = (name: string) => issueVisitToken({ room: 's1a2b3c4', role: 'patient', name, exp: 2000000000 }, key);
+  for (const name of ['Ama Owusu', "Liam O'Neil", 'Émile', '李小龙']) assert.equal(readVisitToken(issue(name), key)?.name, name);
+  for (const name of ['', '  ', ' Ama', 'x'.repeat(81), 'a\nb']) assert.equal(readVisitToken(issue(name), key), null, JSON.stringify(name));
+  assert.equal(cleanDisplayName('  Ama \n Owusu '), 'Ama Owusu');
+  assert.equal(cleanDisplayName(undefined), '');
 });
 
 test('create and join reuse the validated name; invalid names never reach the upstream API', async () => {
@@ -21,8 +30,8 @@ test('create and join reuse the validated name; invalid names never reach the up
     bodies.push(JSON.parse(String(init.body)));
     return new Response(JSON.stringify({ success: true, roomName: 's1a2b3c4' }));
   }) as typeof fetch;
-  const name = 'DrMensah';
-  await roomsRequest(consultRoomPayload(name, 30), { fetchImpl });
+  const name = seatName('clinician');
+  await roomsRequest(consultRoomPayload('Dr Kofi Mensah', 30), { fetchImpl });
   await roomsRequest({ action: 'join', meetingID: 's1a2b3c4', userName: name }, { fetchImpl });
   assert.equal(bodies[0].userName, bodies[1].userName);
   for (const action of ['create', 'join']) {

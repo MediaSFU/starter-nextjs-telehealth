@@ -93,3 +93,9 @@ const RESERVED = new Set([
 export function isParticipantName(value: unknown): value is string {
   return typeof value === 'string' && /^[A-Za-z][A-Za-z0-9]{1,9}$/.test(value) && !RESERVED.has(value.toLowerCase());
 }
+
+// The name people see: anything readable, up to 80 characters. MediaSFU calls it displayName.
+export function cleanDisplayName(value: unknown): string {
+  const text = typeof value === 'string' ? value : '';
+  return text.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+}

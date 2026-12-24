@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { roomsRequest } from '../../../lib/mediasfu';
 import { corsHeaders, preflight } from '../../../lib/cors';
-import { readVisitToken } from '../../../lib/visit-token';
+import { readVisitToken, seatName } from '../../../lib/visit-token';
 
 export const OPTIONS = preflight;
 
@@ -18,7 +18,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const joined = await roomsRequest({ action: 'join', meetingID: claims.room, userName: claims.name });
+    const joined = await roomsRequest({
+      action: 'join',
+      meetingID: claims.room,
+      userName: seatName(claims.role),
+      displayName: claims.name,
+    });
     if (!joined.ok) {
       return NextResponse.json({ success: false, data: { error: joined.data.error ?? 'Could not join the consult.' } }, { status: joined.status || 502, headers });
     }
