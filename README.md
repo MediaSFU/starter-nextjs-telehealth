@@ -25,6 +25,10 @@ key stays on your server.
 Need a waiting-room queue, recording with consent, AI visit notes to sign and a Flutter patient app? Take the full
 [MediaSFU telehealth kit](https://github.com/MediaSFU/mediasfu-telehealth-kit).
 
+**Add more when you need it:** [live translation](https://mediasfu.com/live-translation-api) in 50+ languages, [AI agents by web and phone](https://mediasfu.com/ai-agents) and [widgets](https://mediasfu.com/widgets/) for your website.
+
+**Already meeting in Zoom, Teams or Google Meet?** [Meeting Assist](https://mediasfu.com/meeting-assist) adds live translation, captions and AI notes to the call you are in, with the Chrome extension or the MediaSFU app on Windows, Mac, Linux, iPhone and Android. Nobody else in the call installs anything. It's a separate MediaSFU product.
+
 ## Quick start
 
 You need Node.js 22.6 or newer and a sandbox key from
