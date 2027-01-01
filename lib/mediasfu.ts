@@ -25,6 +25,9 @@ function authorization(): string {
   return `Bearer ${username}:${key}`;
 }
 
+/** The `secret` of an earlier join answer, sent back by someone who returns to the room. */
+export const isRejoinSecret = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/i.test(value);
+
 export async function roomsRequest(
   body: Record<string, unknown>,
   { idempotencyKey, fetchImpl = fetch }: { idempotencyKey?: string; fetchImpl?: typeof fetch } = {},
@@ -46,6 +49,9 @@ export async function roomsRequest(
   return { ok: response.ok && data.success !== false, status: response.status, data };
 }
 
+/** 10 to 120 minutes, 30 if nothing usable is given. The room and the links both use it. */
+export const consultMinutes = (minutes: unknown) => Math.min(Math.max(Math.round(Number(minutes) || 30), 10), 120);
+
 // A consult room: 1 clinician + 1 patient (+1 spare seat for an interpreter or
 // carer), QnHD video so it holds up on weak mobile data. The clinician creates
 // the room as `host`, which makes them its host when they join.
@@ -55,7 +61,7 @@ export function consultRoomPayload(clinicianName: string, minutes: number, signL
     action: 'create',
     userName: seatName('clinician'),
     displayName: clinicianName,
-    duration: Math.min(Math.max(Math.round(minutes), 10), 120),
+    duration: consultMinutes(minutes),
     capacity: signLanguage ? 4 : 3,
     eventType: 'conference',
     meetingRoomParams: {

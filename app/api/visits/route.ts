@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { cleanDisplayName } from '../../../lib/participant-name';
 import { NextResponse } from 'next/server';
 
-import { consultRoomPayload, roomsRequest } from '../../../lib/mediasfu';
+import { consultMinutes, consultRoomPayload, roomsRequest } from '../../../lib/mediasfu';
 import { signLanguageProblem, signLanguageSetting } from '../../../lib/sign-language';
 import { issueVisitToken } from '../../../lib/visit-token';
 
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   if (!clinicianName || !patientName) {
     return NextResponse.json({ error: 'Enter the clinician and the patient name.' }, { status: 400 });
   }
-  const minutes = Number(body.minutes) || 30;
+  const minutes = consultMinutes(body.minutes);
 
   try {
     const signLanguage = body.signLanguage === true ? signLanguageSetting() : null;

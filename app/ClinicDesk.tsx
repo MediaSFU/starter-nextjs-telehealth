@@ -16,6 +16,7 @@ export default function ClinicDesk({ signLanguage }: { signLanguage: keyof typeo
     event.preventDefault();
     setBusy(true);
     setError('');
+    setVisit(null); // never the last patient's link beside the next patient's name
     try {
       const response = await fetch('/api/visits', {
         method: 'POST',

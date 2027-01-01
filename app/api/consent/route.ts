@@ -12,9 +12,10 @@ export const OPTIONS = preflight;
 // JSON line to the server log; send it to your EHR or database instead.
 export async function POST(request: Request) {
   const headers = corsHeaders(request);
-  const { token, consultConsent } = (await request.json().catch(() => ({}))) as {
+  const { token, consultConsent, wording } = (await request.json().catch(() => ({}))) as {
     token?: string;
     consultConsent?: boolean;
+    wording?: string; // the Flutter app also has a tutoring text
   };
   const claims = token ? readVisitToken(token) : null;
   if (!claims || claims.role !== 'patient') {
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     patient: claims.name,
     consultConsent: true,
     recording: 'off',
-    textVersion: CONSENT_TEXT_VERSION,
+    textVersion: wording === 'tutoring' ? `tutoring-${CONSENT_TEXT_VERSION}` : CONSENT_TEXT_VERSION,
     at: new Date().toISOString(),
   }));
   return NextResponse.json({ recorded: true }, { headers });

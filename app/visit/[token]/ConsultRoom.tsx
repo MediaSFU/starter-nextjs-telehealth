@@ -68,6 +68,19 @@ function useAutoJoin(joinOptions: JoinMediaSFURoomOptions, waiting: string) {
 // The room component wants both fields filled before it joins. The real key stays on the server, in lib/mediasfu.ts.
 const NO_KEY_HERE = { apiUserName: 'server', apiKey: 'kept-on-the-server' };
 
+// MediaSFU's proof of who sat in this seat, kept for this tab only: after a reload or a lost connection the same person
+// gets the same seat back.
+const seatProof = {
+  key: (token: string) => `seat:${token.slice(-24)}`,
+  read(token: string): string | undefined {
+    try { return sessionStorage.getItem(this.key(token)) ?? undefined; } catch { return undefined; }
+  },
+  keep(token: string, secret: unknown) {
+    if (typeof secret !== 'string') return;
+    try { sessionStorage.setItem(this.key(token), secret); } catch { /* storage is off: joining still works */ }
+  },
+};
+
 export default function ConsultRoom({ token, role }: { token: string; role: 'clinician' | 'patient' }) {
   const [problem, setProblem] = useState('');
 
@@ -76,10 +89,11 @@ export default function ConsultRoom({ token, role }: { token: string; role: 'cli
     const response = await fetch('/api/join', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token }),
+      body: JSON.stringify({ token, rejoinSecret: seatProof.read(token) }),
     });
     const result = await response.json().catch(() => ({ success: false, data: { error: 'Could not join the consult.' } }));
-    if (!result.success) setProblem(result.data?.error ?? 'Could not join the consult.');
+    if (result.success) seatProof.keep(token, result.data?.secret);
+    else setProblem(result.data?.error ?? 'Could not join the consult.');
     return result;
   };
   const refuseCreate = async () => ({ success: false, data: { error: 'Rooms are created from the clinic desk.' } });

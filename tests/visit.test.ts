@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { consultRoomPayload, roomsRequest } from '../lib/mediasfu.ts';
+import { consultMinutes, consultRoomPayload, isRejoinSecret, roomsRequest } from '../lib/mediasfu.ts';
 import { issueVisitToken, readVisitToken, seatName } from '../lib/visit-token.ts';
 
 const key = 'x'.repeat(40);
@@ -36,6 +36,15 @@ test('consult rooms are small, low-bandwidth and hosted by the clinician', () =>
   assert.equal(payload.capacity, 3);
   assert.equal(payload.meetingRoomParams.targetResolution, 'QnHD');
   assert.equal(consultRoomPayload('DrMensah', 1).duration, 10);
+});
+
+test('the length is the same for the room and the links', () => {
+  assert.deepEqual([1, 45, 100_000, undefined, 'x'].map(consultMinutes), [10, 45, 120, 30, 30]);
+});
+
+test('only a real seat proof is passed on', () => {
+  assert.equal(isRejoinSecret('a1'.repeat(32)), true);
+  for (const value of [undefined, '', 'a1', 'z'.repeat(64), { length: 64 }]) assert.equal(isRejoinSecret(value), false);
 });
 
 test('room requests carry the server key and never a browser origin', async () => {
